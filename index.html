@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OficiosConnect IA | Vinculación Laboral Inteligente</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="logo">
+        <span class="badge-ia">IA</span>
+        <h1>OficiosConnect</h1>
+      </div>
+      <p class="subtitle">Plataforma de vinculación laboral asistida por Inteligencia Artificial</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Pestañas de navegación -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="cambiarVista('buscar')"> Buscar un Trabajador (Cliente)</button>
+      <button class="tab-btn" onclick="cambiarVista('registrar')"> Registrar mi Oficio (Trabajador)</button>
+      <button class="tab-btn" onclick="cambiarVista('directorio')"> Ver Todos los Perfiles (<span id="contador-perfiles">0</span>)</button>
+    </div>
+
+    <!-- BÚSQUEDA CON ALGORITMO DE EMPAREJAMIENTO -->
+    <section id="vista-buscar" class="vista active">
+      <div class="card search-box">
+        <h2>¿Qué problema o servicio necesitas resolver hoy?</h2>
+        <p class="hint">Describe tu necesidad en lenguaje cotidiano. Nuestro algoritmo analizará tus palabras clave, categoría y ubicación para recomendarte a los mejores especialistas.</p>
+        
+        <div class="form-group">
+          <label for="consulta-cliente">Describe lo que necesitas:</label>
+          <textarea id="consulta-cliente" rows="3" placeholder="Ejemplo: Se rompió una tubería debajo del fregadero de mi cocina y tira mucha agua, necesito reparación urgente..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="filtro-zona">Zona o Colonia (Opcional):</label>
+            <select id="filtro-zona">
+              <option value="todas">Todas las zonas (Centro, Tabasco)</option>
+              <option value="Parrilla">Parrilla</option>
+              <option value="Centro">Centro / Villahermosa</option>
+              <option value="Tamulté">Tamulté</option>
+              <option value="Atasta">Atasta</option>
+              <option value="Gaviotas">Gaviotas</option>
+            </select>
+          </div>
+          <div class="form-group btn-align">
+            <button class="btn-primary" onclick="ejecutarEmparejamiento()">Encontrar Especialistas con IA</button>
+          </div>
+        </div>
+
+        <!-- Ejemplos rápidos -->
+        <div class="quick-examples">
+          <span>Pruebas rápidas para demo:</span>
+          <button type="button" class="chip" onclick="cargarEjemplo('Tengo un corto circuito en la sala y se bota la pastilla de luz', 'Parrilla')"> Falla eléctrica en Parrilla</button>
+          <button type="button" class="chip" onclick="cargarEjemplo('Necesito reparar una fuga de agua en el baño y cambiar una llave', 'Centro')"> Fuga de agua en Centro</button>
+          <button type="button" class="chip" onclick="cargarEjemplo('Quiero mandar a hacer un clóset de madera y barnizar una puerta', 'Atasta')"> Carpintería en Atasta</button>
+        </div>
+      </div>
+
+      <!-- Panel del algoritmo -->
+      <div id="panel-nlp" class="nlp-debug hidden">
+        <h3> Análisis del Motor de Emparejamiento (PLN)</h3>
+        <p><strong>Tokens relevantes extraídos:</strong> <span id="tokens-detectados"></span></p>
+        <p><strong>Categoría inferida:</strong> <span id="categoria-inferida"></span></p>
+      </div>
+
+      <!-- Contenedor de resultados -->
+      <div id="resultados-container" class="results-grid"></div>
+    </section>
+
+    <!-- REGISTRO DE PERFIL DE TRABAJADOR -->
+    <section id="vista-registrar" class="vista">
+      <div class="card">
+        <h2>Registro de Prestador de Servicios</h2>
+        <p class="hint">Crea tu perfil laboral para que los clientes de tu comunidad puedan encontrarte de manera directa y sin intermediarios.</p>
+
+        <form id="form-trabajador" onsubmit="registrarTrabajador(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="nombre">Nombre completo *</label>
+              <input type="text" id="nombre" required placeholder="Ej. Roberto Hernández">
+            </div>
+            <div class="form-group">
+              <label for="oficio">Oficio principal *</label>
+              <select id="oficio" required>
+                 <option value="" disabled selected>Selecciona un oficio</option>
+                <option value="Plomería">Plomería</option>
+                <option value="Electricidad">Electricidad</option>
+                <option value="Carpintería">Carpintería</option>
+                <option value="Albañilería">Albañilería</option>
+                <option value="Climatización">Aires Acondicionados y Refrigeración</option>
+                <option value="Herrería">Herrería</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="zona">Zona de cobertura *</label>
+              <select id="zona" required>
+                <option value="" disabled selected>Selecciona una zona</option>
+                <option value="Parrilla">Parrilla</option>
+                <option value="Centro">Centro / Villahermosa</option>
+                <option value="Tamulté">Tamulté</option>
+                <option value="Atasta">Atasta</option>
+                <option value="Gaviotas">Gaviotas</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="telefono">Teléfono / WhatsApp (10 dígitos) *</label>
+              <input type="tel" id="telefono" required pattern="[0-9]{10}" placeholder="Ej. 9931234567">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="habilidades">Descripción de servicios y habilidades *</label>
+            <textarea id="habilidades" rows="3" required placeholder="Describe detalladamente los trabajos que realizas (ej. instalación de tuberías, reparación de fugas, bombas de agua, tinacos, muebles de baño)..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="experiencia">Años de experiencia *</label>
+            <input type="number" id="experiencia" min="1" max="50" value="3" required>
+          </div>
+
+          <button type="submit" class="btn-primary">Guardar Perfil en la Plataforma</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- DIRECTORIO COMPLETO -->
+    <section id="vista-directorio" class="vista">
+      <div class="card">
+        <h2>Base de Datos de Trabajadores Registrados</h2>
+        <p class="hint">Listado completo de los perfiles almacenados actualmente en el sistema local.</p>
+        <div id="directorio-container" class="results-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Universidad Tecnológica de Tabasco — Fundamentos de Inteligencia Artificial (7° "A")</p>
+    <p>Desarrollado por: Jorge Alberto Alamilla González & Kevin Fabrizio Collado Aguilar</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
